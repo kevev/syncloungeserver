@@ -1,17 +1,17 @@
-[github-release-badge]: https://img.shields.io/github/workflow/status/synclounge/syncloungeserver/release?label=release&style=for-the-badge
+[github-release-badge]: https://img.shields.io/github/actions/workflow/status/kevev/syncloungeserver/release.yml?label=release&style=for-the-badge
 [docker-version-badge]: https://img.shields.io/docker/v/synclounge/syncloungeserver?label=Docker&sort=semver&style=for-the-badge
 [docker-latest-size-badge]: https://img.shields.io/docker/image-size/synclounge/syncloungeserver?sort=semver&style=for-the-badge
 [docker-pulls-badge]: https://img.shields.io/docker/pulls/synclounge/syncloungeserver?style=for-the-badge
-[npm-badge]: https://img.shields.io/npm/v/syncloungeserver?style=for-the-badge
+[npm-badge]: https://img.shields.io/npm/v/@kevev/syncloungeserver?style=for-the-badge
 [dependencies-badge]: https://img.shields.io/david/synclounge/syncloungeserver?style=for-the-badge
 [devdependencies-badge]: https://img.shields.io/david/dev/synclounge/syncloungeserver?style=for-the-badge
 [optionaldependencies-badge]: https://img.shields.io/david/optional/synclounge/syncloungeserver?style=for-the-badge
 [license-badge]: https://img.shields.io/github/license/synclounge/syncloungeserver?style=for-the-badge
-[release-action-link]: https://github.com/synclounge/syncloungeserver/actions?query=workflow%3Arelease+branch%3Amaster "Release action"
+[release-action-link]: https://github.com/kevev/syncloungeserver/actions?query=workflow%3Arelease+branch%3Amaster "Release action"
 [dockerhub-link]: https://hub.docker.com/r/synclounge/syncloungeserver "Docker images of SyncLounge"
 [dockerhub-tags-link]: https://hub.docker.com/r/synclounge/syncloungeserver/tags "Docker tags of Synclounge"
 [docker-microbadger-link]: https://microbadger.com/images/synclounge/syncloungeserver "Docker size"
-[npm-link]: https://www.npmjs.com/package/syncloungeserver "NPM package"
+[npm-link]: https://www.npmjs.com/package/@kevev/syncloungeserver "NPM package"
 [dependencies-link]: https://david-dm.org/synclounge/syncloungeserver
 [devdependencies-link]: https://david-dm.org/synclounge/syncloungeserver?type=dev
 [optionaldependencies-link]: https://david-dm.org/synclounge/syncloungeserver?type=optional
@@ -31,6 +31,11 @@
 
 # SyncLounge Socket Server
 
+> **Community-maintained fork** of [synclounge/syncloungeserver](https://github.com/synclounge/syncloungeserver),
+> published to npm as [`@kevev/syncloungeserver`](https://www.npmjs.com/package/@kevev/syncloungeserver).
+> It includes security fixes for public servers (crash-proof event handling, input validation,
+> rate limiting and working kicks).
+
 This is the socket server that goes along with the [SyncLounge webapp](https://github.com/ttshivers/synclounge). You probably want to check that out unless you just want to run this socket server, since the webapp also includes this.
 
 This socket server can be used as just a binary or can be included as a library, like it is with the [webapp](https://github.com/ttshivers/synclounge/blob/master/server.js)
@@ -38,7 +43,7 @@ This socket server can be used as just a binary or can be included as a library,
 ## Installation
 
 ```sh
-npm install -g syncloungeserver
+npm install -g @kevev/syncloungeserver
 ```
 
 ## Usage
