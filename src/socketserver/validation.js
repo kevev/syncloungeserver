@@ -88,10 +88,26 @@ export const cleanMedia = (media) => {
   return cleaned;
 };
 
+// Plex avatars are served from plex.tv. Only allowing those means a room member can't set an
+// avatar URL on their own server to log the IP addresses of everyone else in the room.
+export const isPlexAvatarUrl = (str) => {
+  let parsed;
+  try {
+    parsed = new URL(str);
+  } catch (e) {
+    return false;
+  }
+
+  return parsed.protocol === 'https:'
+    && parsed.port === ''
+    && parsed.username === ''
+    && parsed.password === ''
+    && (parsed.hostname === 'plex.tv' || parsed.hostname.endsWith('.plex.tv'));
+};
+
 export const cleanThumb = (thumb) => {
   const str = cleanString(thumb, MAX_THUMB_LENGTH);
-  // Only allow web URLs so a thumb can't be something like a javascript: URL
-  return str && /^https?:\/\//i.test(str) ? str : null;
+  return str && isPlexAvatarUrl(str) ? str : null;
 };
 
 export const cleanUsername = (username) => {
