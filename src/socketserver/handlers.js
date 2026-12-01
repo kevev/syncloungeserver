@@ -13,12 +13,13 @@ import {
   emitToUserRoomExcept, logSocketStats, logRoomsStats, log,
 } from './actions';
 
-const join = ({
-  server, socket, data: {
-    roomId, desiredUsername, desiredPartyPausingEnabled, desiredAutoHostEnabled, thumb,
-    playerProduct, state, time, duration, playbackRate, media, syncFlexibility,
-  },
-}) => {
+import {
+  ValidationError, requireObject, requireString, requireBoolean, cleanPlayerState, cleanMedia,
+  cleanThumb, cleanUsername, cleanString, finiteNumberOr, MAX_ROOM_ID_LENGTH, MAX_PRODUCT_LENGTH,
+  MAX_MESSAGE_LENGTH, MAX_SOCKET_ID_LENGTH,
+} from './validation';
+
+const join = ({ server, socket, data }) => {
   if (!doesSocketHaveRtt(socket.id)) {
     // Ignore join if we don't have rtt yet.
     // Client should never do this so this just exists for bad actors
@@ -26,6 +27,19 @@ const join = ({
     socket.disconnect(true);
     return;
   }
+
+  requireObject(data);
+  const roomId = requireString(data.roomId, MAX_ROOM_ID_LENGTH);
+  const desiredUsername = cleanUsername(data.desiredUsername);
+  const desiredPartyPausingEnabled = data.desiredPartyPausingEnabled === true;
+  const desiredAutoHostEnabled = data.desiredAutoHostEnabled === true;
+  const thumb = cleanThumb(data.thumb);
+  const playerProduct = cleanString(data.playerProduct, MAX_PRODUCT_LENGTH);
+  const {
+    state, time, duration, playbackRate,
+  } = cleanPlayerState(data);
+  const media = cleanMedia(data.media);
+  const syncFlexibility = finiteNumberOr(data.syncFlexibility, 0);
 
   if (isUserInARoom(socket.id)) {
     removeUserAndUpdateRoom({ server, socketId: socket.id });
@@ -106,7 +120,9 @@ const disconnect = ({ server, socket }) => {
   logSocketStats();
 };
 
-const transferHost = ({ server, socket, data: desiredHostId }) => {
+const transferHost = ({ server, socket, data }) => {
+  const desiredHostId = requireString(data, MAX_SOCKET_ID_LENGTH);
+
   if (!isUserInARoom(socket.id) || !isUserHost(socket.id)) {
     socket.disconnect(true);
     return;
@@ -130,15 +146,15 @@ const transferHost = ({ server, socket, data: desiredHostId }) => {
   });
 };
 
-const playerStateUpdate = ({
-  server, socket, data: {
-    state, time, duration, playbackRate,
-  },
-}) => {
+const playerStateUpdate = ({ server, socket, data }) => {
   if (!isUserInARoom(socket.id)) {
     socket.disconnect(true);
     return;
   }
+
+  const {
+    state, time, duration, playbackRate,
+  } = cleanPlayerState(requireObject(data));
 
   updateUserPlayerState({
     socketId: socket.id, state, time, duration, playbackRate,
@@ -147,15 +163,18 @@ const playerStateUpdate = ({
   emitPlayerStateUpdateToRoom({ server, socketId: socket.id });
 };
 
-const mediaUpdate = ({
-  server, socket, data: {
-    state, time, duration, playbackRate, media, userInitiated,
-  },
-}) => {
+const mediaUpdate = ({ server, socket, data }) => {
   if (!isUserInARoom(socket.id)) {
     socket.disconnect(true);
     return;
   }
+
+  requireObject(data);
+  const {
+    state, time, duration, playbackRate,
+  } = cleanPlayerState(data);
+  const media = cleanMedia(data.media);
+  const userInitiated = data.userInitiated === true;
 
   updateUserPlayerState({
     socketId: socket.id, state, time, duration, playbackRate,
@@ -195,7 +214,7 @@ const slPong = ({
   if (expectedSecret === null || secret !== expectedSecret) {
     logSocket({
       socketId: socket.id,
-      message: `Incorrect secret. Expected "${expectedSecret}", got "${secret}"`,
+      message: 'Incorrect ping secret',
     });
 
     socket.disconnect(true);
@@ -212,9 +231,18 @@ const slPong = ({
   });
 };
 
-const sendMessage = ({ server, socket, data: text }) => {
+const sendMessage = ({ server, socket, data }) => {
   if (!isUserInARoom(socket.id)) {
     socket.disconnect(true);
+    return;
+  }
+
+  if (typeof data !== 'string') {
+    throw new ValidationError('Expected a string');
+  }
+
+  const text = data.slice(0, MAX_MESSAGE_LENGTH);
+  if (text.trim().length === 0) {
     return;
   }
 
@@ -229,7 +257,9 @@ const sendMessage = ({ server, socket, data: text }) => {
   });
 };
 
-const setPartyPausingEnabled = ({ server, socket, data: isPartyPausingEnabled }) => {
+const setPartyPausingEnabled = ({ server, socket, data }) => {
+  const isPartyPausingEnabled = requireBoolean(data);
+
   if (!isUserInARoom(socket.id) || !isUserHost(socket.id)) {
     socket.disconnect(true);
     return;
@@ -251,7 +281,9 @@ const setPartyPausingEnabled = ({ server, socket, data: isPartyPausingEnabled })
   });
 };
 
-const setAutoHostEnabled = ({ server, socket, data: isAutoHostEnabled }) => {
+const setAutoHostEnabled = ({ server, socket, data }) => {
+  const isAutoHostEnabled = requireBoolean(data);
+
   if (!isUserInARoom(socket.id) || !isUserHost(socket.id)) {
     socket.disconnect(true);
     return;
@@ -273,7 +305,9 @@ const setAutoHostEnabled = ({ server, socket, data: isAutoHostEnabled }) => {
   });
 };
 
-const partyPause = ({ server, socket, data: isPause }) => {
+const partyPause = ({ server, socket, data }) => {
+  const isPause = requireBoolean(data);
+
   if (!isUserInARoom(socket.id) || !isPartyPausingEnabledInSocketRoom(socket.id)) {
     socket.disconnect(true);
     return;
@@ -290,7 +324,9 @@ const partyPause = ({ server, socket, data: isPause }) => {
   });
 };
 
-const syncFlexibilityUpdate = ({ server, socket, data: syncFlexibility }) => {
+const syncFlexibilityUpdate = ({ server, socket, data }) => {
+  const syncFlexibility = finiteNumberOr(data, 0);
+
   if (!isUserInARoom(socket.id)) {
     socket.disconnect(true);
     return;
@@ -312,7 +348,9 @@ const syncFlexibilityUpdate = ({ server, socket, data: syncFlexibility }) => {
   });
 };
 
-const kick = ({ server, socket, data: id }) => {
+const kick = ({ server, socket, data }) => {
+  const id = requireString(data, MAX_SOCKET_ID_LENGTH);
+
   if (!isUserInARoom(socket.id) || !isUserHost(socket.id)) {
     socket.disconnect(true);
     return;
@@ -335,6 +373,11 @@ const kick = ({ server, socket, data: id }) => {
     eventName: 'kicked',
     data: null,
   });
+
+  // Actually remove the kicked user. Previously the server only asked the client to leave, so a
+  // modified client could ignore the kick and stay in the room.
+  // Disconnecting triggers the normal disconnect handler, which removes them from the room.
+  server.sockets.sockets.get(id)?.disconnect(true);
 };
 
 const eventHandlers = {
@@ -352,25 +395,74 @@ const eventHandlers = {
   kick,
 };
 
+// Per-socket flood protection
+const RATE_LIMIT_WINDOW_MS = 10000;
+const MAX_EVENTS_PER_WINDOW = 100;
+const MAX_MESSAGES_PER_WINDOW = 10;
+
 const attachEventHandlers = ({ server, pingInterval }) => {
   server.on('connection', (socket) => {
     const forwardedHeader = socket.handshake.headers['x-forwarded-for'];
     const addressInfo = forwardedHeader
       ? `${forwardedHeader} (${socket.conn.remoteAddress})`
-      : socket.conn.remoteAddres;
+      : socket.conn.remoteAddress;
 
     logSocket({ socketId: socket.id, message: `connection: ${addressInfo}` });
     initSocketLatencyData(socket.id);
     sendPing({ server, socketId: socket.id });
     logSocketStats();
 
+    let windowStart = Date.now();
+    let eventCount = 0;
+    let messageCount = 0;
+
     Object.entries(eventHandlers).forEach(([name, handler]) => {
       socket.on(name, (data) => {
-        // TODO: eventually pass in state to everything rather than having it all global
-        // TODO: move ping interval into state too
-        handler({
-          server, pingInterval, socket, data,
-        });
+        if (name !== 'disconnect') {
+          const now = Date.now();
+          if (now - windowStart > RATE_LIMIT_WINDOW_MS) {
+            windowStart = now;
+            eventCount = 0;
+            messageCount = 0;
+          }
+
+          eventCount += 1;
+          if (eventCount > MAX_EVENTS_PER_WINDOW) {
+            logSocket({ socketId: socket.id, message: 'Too many events, disconnecting' });
+            socket.disconnect(true);
+            return;
+          }
+
+          if (name === 'sendMessage') {
+            messageCount += 1;
+            if (messageCount > MAX_MESSAGES_PER_WINDOW) {
+              // Silently drop chat spam rather than disconnecting
+              return;
+            }
+          }
+        }
+
+        // An exception thrown here would otherwise be uncaught and crash the whole server, so
+        // any bad input only ever affects the socket that sent it.
+        try {
+          // TODO: eventually pass in state to everything rather than having it all global
+          // TODO: move ping interval into state too
+          handler({
+            server, pingInterval, socket, data,
+          });
+        } catch (e) {
+          const reason = e instanceof ValidationError ? 'Invalid data' : 'Error';
+          logSocket({
+            socketId: socket.id,
+            message: `${reason} handling "${name}": ${e.message}`,
+          });
+
+          if (name !== 'disconnect') {
+            socket.disconnect(true);
+          } else {
+            console.error(e);
+          }
+        }
       });
     });
   });

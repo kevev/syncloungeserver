@@ -10,7 +10,7 @@ export const log = (...args) => {
 
 export const logSocket = ({ socketId, message }) => {
   const identifier = isUserInARoom(socketId)
-    ? `[${socketId}] ${getRoomUserData(socketId).username}`
+    ? `[${socketId}] ${getRoomUserData(socketId)?.username}`
     : `[${socketId}]`;
 
   log(identifier, ':', message);

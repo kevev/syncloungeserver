@@ -5,8 +5,6 @@ const rooms = new Map();
 const socketRoomId = new Map();
 const socketLatencyData = new Map();
 
-const getNumberFromUsername = (username) => parseInt(username.match(/\((\d+)\)$/)[1], 10);
-
 export const getUserRoomId = (socketId) => socketRoomId.get(socketId);
 
 export const getUserRoom = (socketId) => rooms.get(getUserRoomId(socketId));
@@ -19,16 +17,15 @@ const getUniqueUsername = ({ usernames, desiredUsername }) => {
     return desiredUsername;
   }
 
-  // Get users with same username that are numbered like:  username(1)
-  const sameUsersNum = usernames.filter((username) => username.startsWith(`${desiredUsername}(`));
-  if (sameUsersNum.length > 0) {
-    const userNumbers = sameUsersNum.map(getNumberFromUsername);
-    const nextNumber = Math.max(...userNumbers) + 1;
-
-    return `${desiredUsername}(${nextNumber})`;
+  // Find the first free numbered variant like: username(1)
+  // (The old version parsed numbers out of other users' names and crashed the server when a
+  // name like "bob(x" was in the room.)
+  let number = 1;
+  while (usernames.includes(`${desiredUsername}(${number})`)) {
+    number += 1;
   }
 
-  return `${desiredUsername}(1)`;
+  return `${desiredUsername}(${number})`;
 };
 
 export const getSocketLatency = (socketId) => socketLatencyData.get(socketId).rtt / 2;
