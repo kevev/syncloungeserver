@@ -1,4 +1,4 @@
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto';
 
 const rooms = new Map();
 // Map from socket id to room name
@@ -162,7 +162,7 @@ export const updateSocketLatency = (socketId) => {
 };
 
 export const generateAndSetSocketLatencySecret = (socketId) => {
-  const secret = uuidv4();
+  const secret = randomUUID();
   const latencyData = socketLatencyData.get(socketId);
   latencyData.secret = secret;
   latencyData.sentAt = Date.now();
