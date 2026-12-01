@@ -102,6 +102,7 @@ describe('avatar (thumb) URLs', () => {
 
   it('drops non-https and non-URL values', async () => {
     assert.equal(await joinWithThumb('http://plex.tv/users/abc/avatar'), null);
+    // eslint-disable-next-line no-script-url
     assert.equal(await joinWithThumb('javascript:alert(1)'), null);
     assert.equal(await joinWithThumb('not a url'), null);
     assert.equal(await joinWithThumb(42), null);

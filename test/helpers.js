@@ -4,7 +4,8 @@
 
 const { EventEmitter } = require('node:events');
 
-// eslint-disable-next-line import/no-unresolved
+// dist/ only exists after a build, so the import plugin cannot resolve it at lint time
+// eslint-disable-next-line import/no-unresolved, import/extensions
 const { default: attachEventHandlers } = require('../dist/socketserver/handlers');
 
 let nextId = 0;
