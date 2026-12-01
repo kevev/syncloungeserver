@@ -34,16 +34,17 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4.4.0
+        uses: actions/setup-node@v7.1.0
         with:
           # Do not set registry-url here: it breaks trusted publishing
           node-version: 22
-          cache: "npm"
+          # No dependency cache in the publishing job, so a poisoned cache can't reach a release
+          package-manager-cache: false
 
       - name: Update npm (trusted publishing needs npm >= 11.5.1)
         run: npm install -g npm@11
@@ -59,17 +60,8 @@ jobs:
       - name: Build
         run: npm run build
 
-      # This fork's version history continues from upstream's last release (v8.0.88).
-      # Until this repository has its own version tags, mark the commit the fork
-      # started from as v8.0.88 for this run only. The tag is local and never pushed:
-      # GitHub does not let the workflow token push tags onto old commits whose
-      # workflow files differ. semantic-release then pushes its own v8.0.89 tag on
-      # the newest commit, and this step does nothing from then on.
-      - name: Seed starting version tag
-        run: |
-          if [ -z "$(git tag --list 'v*')" ]; then
-            git tag v8.0.88 68c747b78409f1b587cd6916aec34235e9edf02d
-          fi
+      - name: Test
+        run: npm test
 
       - name: Semantic release
         run: npx --yes -p semantic-release@25 -p conventional-changelog-conventionalcommits semantic-release
