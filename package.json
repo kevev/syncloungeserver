@@ -46,8 +46,7 @@
     "cors": "^2.8.5",
     "express": "^4.21.1",
     "nconf": "^0.13.0",
-    "socket.io": "^4.8.1",
-    "uuid": "^10.0.0"
+    "socket.io": "^4.8.1"
   },
   "optionalDependencies": {
     "bufferutil": "^4.0.9",
@@ -60,6 +59,6 @@
     "dist"
   ],
   "engines": {
-    "node": ">=12"
+    "node": ">=16"
   }
 }
