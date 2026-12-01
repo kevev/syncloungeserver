@@ -59,13 +59,16 @@ jobs:
       - name: Build
         run: npm run build
 
-      # This fork's version history continues from upstream's last release.
-      # Creates that starting tag once, if this repository has no version tags yet.
+      # This fork's version history continues from upstream's last release (v8.0.88).
+      # Until this repository has its own version tags, mark the commit the fork
+      # started from as v8.0.88 for this run only. The tag is local and never pushed:
+      # GitHub does not let the workflow token push tags onto old commits whose
+      # workflow files differ. semantic-release then pushes its own v8.0.89 tag on
+      # the newest commit, and this step does nothing from then on.
       - name: Seed starting version tag
         run: |
           if [ -z "$(git tag --list 'v*')" ]; then
-            git tag v8.0.88 6fd1b570903d8392b357d53e70c101e7f1849556
-            git push origin v8.0.88
+            git tag v8.0.88 68c747b78409f1b587cd6916aec34235e9edf02d
           fi
 
       - name: Semantic release
