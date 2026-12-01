@@ -1,5 +1,5 @@
 {
-  "name": "syncloungeserver",
+  "name": "@kevev/syncloungeserver",
   "version": "0.0.0-semantically-released",
   "description": "SyncLounge socket server",
   "bin": "./dist/index.js",
@@ -13,7 +13,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/synclounge/syncloungeserver.git"
+    "url": "git+https://github.com/kevev/syncloungeserver.git"
   },
   "keywords": [
     "synclounge"
@@ -23,9 +23,9 @@
   },
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/synclounge/syncloungeserver/issues"
+    "url": "https://github.com/kevev/syncloungeserver/issues"
   },
-  "homepage": "https://github.com/synclounge/syncloungeserver#readme",
+  "homepage": "https://github.com/kevev/syncloungeserver#readme",
   "devDependencies": {
     "@babel/cli": "^7.28.3",
     "@babel/core": "^7.28.4",
@@ -52,6 +52,9 @@
   "optionalDependencies": {
     "bufferutil": "^4.0.9",
     "utf-8-validate": "^6.0.5"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "files": [
     "dist"

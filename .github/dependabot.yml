@@ -3,9 +3,15 @@ updates:
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
-      interval: "daily"
+      interval: "weekly"
     versioning-strategy: increase
     open-pull-requests-limit: 10
+    # One combined pull request per week for routine updates.
+    # Security updates still arrive as soon as they are published.
+    groups:
+      npm-dependencies:
+        patterns:
+          - "*"
     commit-message:
       prefix: "build(deps)"
       prefix-development: "build(deps-dev)"
@@ -13,17 +19,13 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "daily"
+      interval: "weekly"
     open-pull-requests-limit: 10
     commit-message:
       prefix: "ci(action)"
       prefix-development: "ci(dev-action)"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
 
-  - package-ecosystem: "docker"
-    directory: "/"
-    schedule:
-      interval: "daily"
-    open-pull-requests-limit: 10
-    commit-message:
-      prefix: "build(docker)"
-      prefix-development: "build(docker)"
