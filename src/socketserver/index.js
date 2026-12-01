@@ -30,6 +30,9 @@ const socketServer = ({
       origin: '*',
     },
     serveClient: false,
+    // Limit the size of a single message from a client (default is 1 MB).
+    // Real SyncLounge messages are a few KB at most.
+    maxHttpBufferSize: 100 * 1024,
     // Use websockets first
     transports: ['websocket', 'polling'],
   });
